@@ -1,0 +1,171 @@
+import { useState } from "react";
+
+const RACK_ROWS = 5;
+const RACK_COLS = 6;
+const RACK_COUNT = 3; // number of racks
+
+export default function RackManagementUI() {
+  const [mode, setMode] = useState("locate"); // locate | deposit | withdraw
+  const [lot, setLot] = useState("");
+  const [message, setMessage] = useState("");
+  const [selectedCell, setSelectedCell] = useState(null);
+  const [currentRack, setCurrentRack] = useState(0);
+
+  // racks[rackIndex][row][col]
+  const [racks, setRacks] = useState(() =>
+    Array.from({ length: RACK_COUNT }, () =>
+      Array.from({ length: RACK_ROWS }, () =>
+        Array.from({ length: RACK_COLS }, () => null)
+      )
+    )
+  );
+
+  const findLot = (lotNum) => {
+    for (let rk = 0; rk < RACK_COUNT; rk++) {
+      for (let r = 0; r < RACK_ROWS; r++) {
+        for (let c = 0; c < RACK_COLS; c++) {
+          if (racks[rk][r][c] === lotNum) return { rk, r, c };
+        }
+      }
+    }
+    return null;
+  };
+
+  const handleSearch = () => {
+    setMessage("");
+    const loc = findLot(lot);
+    if (!loc) {
+      setSelectedCell(null);
+      setMessage("Lot not found");
+    } else {
+      setCurrentRack(loc.rk);
+      setSelectedCell({ r: loc.r, c: loc.c });
+      setMessage(`Found at Rack ${loc.rk + 1}, Row ${loc.r + 1}, Column ${loc.c + 1}`);
+    }
+  };
+
+  const handleCellClick = (r, c) => {
+    if (mode === "deposit") {
+      if (racks[currentRack][r][c]) {
+        setMessage("Slot already occupied");
+        return;
+      }
+      setSelectedCell({ r, c });
+      setMessage(`Selected Rack ${currentRack + 1}, Row ${r + 1}, Column ${c + 1}`);
+    }
+  };
+
+  const handleDeposit = () => {
+    if (!lot || !selectedCell) {
+      setMessage("Enter lot and select empty slot");
+      return;
+    }
+    if (findLot(lot)) {
+      setMessage("Lot already exists in racks");
+      return;
+    }
+    const newRacks = racks.map((rack) => rack.map((row) => [...row]));
+    newRacks[currentRack][selectedCell.r][selectedCell.c] = lot;
+    setRacks(newRacks);
+    setMessage("Deposit successful");
+    setLot("");
+    setSelectedCell(null);
+  };
+
+  const handleWithdraw = () => {
+    const loc = findLot(lot);
+    if (!loc) {
+      setMessage("Lot not found");
+      return;
+    }
+    const newRacks = racks.map((rack) => rack.map((row) => [...row]));
+    newRacks[loc.rk][loc.r][loc.c] = null;
+    setRacks(newRacks);
+    setCurrentRack(loc.rk);
+    setSelectedCell(null);
+    setMessage(`Withdrawn from Rack ${loc.rk + 1}, Row ${loc.r + 1}, Column ${loc.c + 1}`);
+    setLot("");
+  };
+
+  const rack = racks[currentRack];
+
+  return (
+    <div className="p-6 max-w-5xl mx-auto space-y-4">
+      <h1 className="text-2xl font-bold">Rack Locator System</h1>
+
+      {/* Mode Selector */}
+      <div className="flex gap-2">
+        <button onClick={() => setMode("locate")} className={`px-4 py-2 rounded ${mode === "locate" && "bg-blue-500 text-white"}`}>Locate</button>
+        <button onClick={() => setMode("deposit")} className={`px-4 py-2 rounded ${mode === "deposit" && "bg-green-500 text-white"}`}>Deposit</button>
+        <button onClick={() => setMode("withdraw")} className={`px-4 py-2 rounded ${mode === "withdraw" && "bg-red-500 text-white"}`}>Withdraw</button>
+      </div>
+
+      {/* Input */}
+      <div className="flex gap-2">
+        <input
+          className="border p-2 flex-1"
+          placeholder="Scan or enter lot number"
+          value={lot}
+          onChange={(e) => setLot(e.target.value)}
+        />
+        {mode === "locate" && (
+          <button onClick={handleSearch} className="px-4 py-2 bg-blue-500 text-white rounded">Search</button>
+        )}
+      </div>
+
+      {/* Actions */}
+      {mode === "deposit" && (
+        <button onClick={handleDeposit} className="bg-green-500 text-white px-4 py-2 rounded">Confirm Deposit</button>
+      )}
+      {mode === "withdraw" && (
+        <button onClick={handleWithdraw} className="bg-red-500 text-white px-4 py-2 rounded">Confirm Withdraw</button>
+      )}
+
+      {/* Message */}
+      {message && <div className="p-2 bg-gray-100 border">{message}</div>}
+
+      {/* Rack Grid */}
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${RACK_COLS}, 1fr)` }}>
+        {rack.map((row, r) =>
+          row.map((cell, c) => {
+            const isSelected = selectedCell?.r === r && selectedCell?.c === c;
+            const isTarget = cell === lot && mode !== "deposit";
+            return (
+              <div
+                key={`${r}-${c}`}
+                onClick={() => handleCellClick(r, c)}
+                className={`h-16 flex items-center justify-center border rounded cursor-pointer
+                  ${cell ? "bg-green-200" : "bg-white"}
+                  ${isSelected ? "bg-blue-300" : ""}
+                  ${isTarget ? "ring-4 ring-red-500" : ""}`}
+              >
+                {cell ? cell : "Empty"}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Rack Navigation */}
+      <div className="flex gap-2 justify-center pt-2">
+        {Array.from({ length: RACK_COUNT }).map((_, i) => (
+          <button
+            key={i}
+            onClick={() => { setCurrentRack(i); setSelectedCell(null); }}
+            className={`px-3 py-1 border rounded ${currentRack === i ? "bg-gray-800 text-white" : "bg-white"}`}
+          >
+            Rack {i + 1}
+          </button>
+        ))}
+      </div>
+
+      {/* Legend */}
+      <div className="text-sm space-y-1">
+        <div>Green = Occupied</div>
+        <div>White = Empty</div>
+        <div>Blue = Selected for Deposit</div>
+        <div>Red Outline = Located Lot</div>
+      </div>
+    </div>
+  );
+}

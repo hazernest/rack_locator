@@ -1,0 +1,30 @@
+*{box-sizing:border-box;font-family:Inter, system-ui, Arial, sans-serif}
+body{background:#f7fafc;margin:0;padding:24px}
+.app{max-width:900px;margin:0 auto;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+h1{margin:0 0 12px;font-size:20px}
+.modes{display:flex;gap:8px;margin-bottom:12px}
+.mode-btn{padding:8px 12px;border-radius:6px;border:1px solid #ddd;background:#fff;cursor:pointer}
+.mode-btn.active{background:#2563eb;color:#fff;border-color:transparent}
+.controls{display:flex;gap:8px;margin-bottom:12px}
+.controls input{flex:1;padding:8px;border:1px solid #ddd;border-radius:6px}
+.controls button{padding:8px 12px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer}
+.actions{display:flex;gap:8px;margin-bottom:12px}
+.actions button{display:none;padding:8px 12px;border-radius:6px;border:none;cursor:pointer}
+.actions .green{background:#16a34a;color:#fff}
+.actions .red{background:#dc2626;color:#fff}
+.message{padding:8px;border:1px solid #eee;background:#fafafa;border-radius:6px;min-height:24px}
+.grid{display:grid;gap:8px;margin:16px 0}
+.cell{height:56px;display:flex;align-items:center;justify-content:center;border:1px solid #e5e7eb;border-radius:6px;background:#fff;cursor:pointer}
+.cell.occupied{background:#bbf7d0}
+.cell.selected{background:#93c5fd}
+.cell.target{outline:3px solid #ef4444}
+.rack-nav{display:flex;gap:8px;justify-content:center;padding-top:8px}
+.rack-nav button{padding:6px 10px;border-radius:6px;border:1px solid #ddd;background:#fff;cursor:pointer}
+.rack-nav button.active{background:#111827;color:#fff}
+.legend{margin-top:12px;font-size:13px;color:#374151}
+.legend-box{display:inline-block;width:18px;height:12px;margin-right:8px;vertical-align:middle;border:1px solid #ddd}
+.legend-box.occupied{background:#bbf7d0}
+.legend-box.empty{background:#fff}
+.legend-box.selected{background:#93c5fd}
+.legend-box.target{background:#fff;border:3px solid #ef4444;height:10px}
+@media (min-width:640px){.grid{grid-template-columns:repeat(6,1fr)}}

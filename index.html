@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rack Locator System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <h1>Rack Locator System</h1>
+
+    <div class="modes">
+      <button id="mode-locate" class="mode-btn active">Locate</button>
+      <button id="mode-deposit" class="mode-btn">Deposit</button>
+      <button id="mode-withdraw" class="mode-btn">Withdraw</button>
+    </div>
+
+    <div class="controls">
+      <input id="lot-input" placeholder="Scan or enter lot number">
+      <button id="search-btn">Search</button>
+    </div>
+
+    <div class="actions">
+      <button id="confirm-deposit" class="green">Confirm Deposit</button>
+      <button id="confirm-withdraw" class="red">Confirm Withdraw</button>
+    </div>
+
+    <div id="message" class="message"></div>
+
+    <div id="grid" class="grid"></div>
+
+    <div class="rack-nav" id="rack-nav"></div>
+
+    <div class="legend">
+      <div><span class="legend-box occupied"></span> Green = Occupied</div>
+      <div><span class="legend-box empty"></span> White = Empty</div>
+      <div><span class="legend-box selected"></span> Blue = Selected for Deposit</div>
+      <div><span class="legend-box target"></span> Red Outline = Located Lot</div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
